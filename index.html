@@ -1,0 +1,1560 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Habit Flow</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #030404;
+      --ink: #f7f7f2;
+      --muted: #8b8e8c;
+      --soft: #c8cbc8;
+      --line: #272928;
+      --panel: #141615;
+      --panel-2: #1b1d1c;
+      --panel-3: #222423;
+      --white: #f8f8f2;
+      --black: #030404;
+      --accent: #f2f2ea;
+      --danger: #e6e2d8;
+      --shadow: 0 22px 70px rgba(0, 0, 0, 0.42);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+      background:
+        radial-gradient(circle at 18% 0%, rgba(255, 255, 255, 0.08), transparent 32%),
+        linear-gradient(180deg, #070808 0%, var(--bg) 42%);
+      color: var(--ink);
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+      min-width: 0;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .app {
+      width: 100vw;
+      max-width: 1440px;
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: 24px;
+      display: grid;
+      grid-template-columns: 350px minmax(0, 1fr);
+      gap: 16px;
+      min-width: 0;
+      overflow-x: hidden;
+    }
+
+    .sidebar,
+    .main-panel {
+      background: rgba(12, 13, 13, 0.86);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(18px);
+      min-width: 0;
+    }
+
+    .sidebar {
+      border-radius: 24px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      min-height: calc(100vh - 48px);
+      width: 100%;
+      max-width: 100%;
+    }
+
+    .main-panel {
+      border-radius: 28px;
+      padding: 24px;
+      min-width: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 4px 4px 18px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .brand-mark {
+      width: 46px;
+      height: 46px;
+      display: grid;
+      place-items: center;
+      border-radius: 15px;
+      background: var(--white);
+      color: var(--black);
+      font-weight: 850;
+      letter-spacing: 0;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.28rem;
+      line-height: 1;
+    }
+
+    .brand p {
+      margin: 5px 0 0;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .side-section {
+      padding-top: 18px;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .section-title h2 {
+      margin: 0;
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--soft);
+    }
+
+    .today-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .today-item,
+    .habit-card,
+    .insight-card {
+      border: 1px solid var(--line);
+      background: var(--panel);
+      border-radius: 18px;
+    }
+
+    .today-item {
+      padding: 11px;
+      display: grid;
+      gap: 9px;
+    }
+
+    .today-head {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .habit-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      flex: 0 0 auto;
+      margin-top: 5px;
+      background: var(--accent);
+    }
+
+    .today-name {
+      font-weight: 760;
+      line-height: 1.2;
+    }
+
+    .today-meta {
+      color: var(--muted);
+      font-size: 0.82rem;
+      margin-top: 3px;
+    }
+
+    .progress-track {
+      height: 9px;
+      border-radius: 999px;
+      background: #282a29;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: inherit;
+      background: var(--accent);
+      transition: width 0.25s ease;
+    }
+
+    .quick-row {
+      display: grid;
+      grid-template-columns: 42px 1fr 42px;
+      gap: 8px;
+      align-items: center;
+      min-width: 0;
+    }
+
+    .quick-row .text-btn {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .icon-btn,
+    .text-btn {
+      min-height: 38px;
+      border: 1px solid #313433;
+      background: #101111;
+      color: var(--ink);
+      border-radius: 12px;
+      transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .icon-btn {
+      width: 38px;
+      padding: 0;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+    }
+
+    .text-btn {
+      padding: 0 13px;
+      font-weight: 750;
+    }
+
+    .icon-btn:hover,
+    .text-btn:hover {
+      transform: translateY(-1px);
+      border-color: #555958;
+      background: #1b1d1c;
+    }
+
+    .primary-btn {
+      border: 0;
+      color: var(--black);
+      background: var(--white);
+      min-height: 42px;
+      border-radius: 12px;
+      padding: 0 14px;
+      font-weight: 800;
+      box-shadow: 0 12px 28px rgba(255, 255, 255, 0.08);
+    }
+
+    .danger-btn {
+      color: #f0f0ec;
+      border-color: #4a4d4b;
+      background: #171918;
+    }
+
+    .field {
+      display: grid;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .field label {
+      color: var(--soft);
+      font-size: 0.82rem;
+      font-weight: 760;
+    }
+
+    input,
+    select {
+      width: 100%;
+      min-height: 42px;
+      border: 1px solid #313433;
+      border-radius: 12px;
+      background: #0f1010;
+      color: var(--ink);
+      padding: 0 11px;
+      outline: none;
+    }
+
+    input:focus,
+    select:focus {
+      border-color: var(--white);
+      box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.1);
+    }
+
+    .habit-form {
+      display: grid;
+      gap: 12px;
+    }
+
+    .edit-hint {
+      display: none;
+      margin: 0;
+      padding: 10px 12px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 14px;
+      background: #1a1c1b;
+      color: var(--soft);
+      font-size: 0.84rem;
+      line-height: 1.35;
+    }
+
+    .habit-form.editing .edit-hint {
+      display: block;
+    }
+
+    .form-actions {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .days {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 7px;
+    }
+
+    .day-chip {
+      position: relative;
+    }
+
+    .day-chip input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .day-chip span {
+      min-height: 36px;
+      display: grid;
+      place-items: center;
+      border-radius: 12px;
+      border: 1px solid #313433;
+      background: #101111;
+      color: #b5b8b5;
+      font-size: 0.83rem;
+      font-weight: 800;
+      user-select: none;
+      cursor: pointer;
+    }
+
+    .day-chip input:checked + span {
+      background: var(--white);
+      color: var(--black);
+      border-color: var(--white);
+    }
+
+    .color-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .color-swatch {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 2px solid #383b3a;
+      padding: 0;
+    }
+
+    .color-swatch.active {
+      border-color: var(--white);
+      box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.08);
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+
+    .eyebrow {
+      color: var(--soft);
+      font-weight: 850;
+      font-size: 0.83rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin: 0 0 8px;
+    }
+
+    .header h2 {
+      margin: 0;
+      font-size: clamp(2.25rem, 5vw, 5rem);
+      line-height: 0.92;
+      letter-spacing: 0;
+      max-width: 840px;
+    }
+
+    .header p {
+      margin: 12px 0 0;
+      color: var(--muted);
+      max-width: 660px;
+      line-height: 1.5;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(130px, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .stat {
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      padding: 13px;
+      min-height: 92px;
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 1.85rem;
+      line-height: 1;
+    }
+
+    .stat span {
+      display: block;
+      color: var(--muted);
+      font-size: 0.86rem;
+      margin-top: 8px;
+    }
+
+    .content-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(320px, 0.75fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    .calendar-wrap,
+    .habits-wrap {
+      min-width: 0;
+    }
+
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .panel-head h3 {
+      margin: 0;
+      font-size: 1.05rem;
+    }
+
+    .month-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .month-label {
+      min-width: 165px;
+      text-align: center;
+      font-weight: 840;
+    }
+
+    .calendar {
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      overflow: hidden;
+      background: var(--panel);
+      min-width: 0;
+      padding: 12px;
+    }
+
+    .weekdays,
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+    }
+
+    .weekday {
+      min-height: 40px;
+      display: grid;
+      place-items: center;
+      color: var(--soft);
+      font-size: 0.78rem;
+      font-weight: 850;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      background: transparent;
+      border-bottom: 0;
+    }
+
+    .day-cell {
+      min-height: 64px;
+      border: 0;
+      padding: 6px;
+      display: grid;
+      place-items: center;
+      background: transparent;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .day-cell:nth-child(7n) {
+      border-right: 0;
+    }
+
+    .day-cell.blank {
+      background: transparent;
+    }
+
+    .day-cell.today {
+      outline: 2px solid rgba(255, 255, 255, 0.55);
+      outline-offset: -5px;
+    }
+
+    .day-top {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+      border-radius: 13px;
+      background: var(--heat, #202221);
+      border: 1px solid rgba(255, 255, 255, 0.045);
+    }
+
+    .date-num {
+      font-weight: 850;
+      font-size: 0.82rem;
+    }
+
+    .score-pill {
+      display: none;
+    }
+
+    .day-bars {
+      display: none;
+      align-items: end;
+      gap: 4px;
+      min-height: 40px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .mini-bar {
+      width: 10px;
+      min-height: 4px;
+      border-radius: 999px 999px 4px 4px;
+      opacity: 0.92;
+    }
+
+    .day-note {
+      color: var(--muted);
+      font-size: 0.75rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    .day-cell::before {
+      content: none;
+    }
+
+    .habit-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .habit-card {
+      padding: 14px;
+      display: grid;
+      gap: 12px;
+      transition: border-color 0.16s ease, background 0.16s ease, transform 0.16s ease;
+    }
+
+    .habit-card.editing {
+      border-color: rgba(255, 255, 255, 0.55);
+      background: #1c1f1e;
+      transform: translateY(-1px);
+    }
+
+    .habit-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .habit-card h4 {
+      margin: 0;
+      font-size: 1rem;
+    }
+
+    .habit-card p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 0.84rem;
+      line-height: 1.35;
+    }
+
+    .habit-actions {
+      display: flex;
+      gap: 7px;
+      flex: 0 0 auto;
+    }
+
+    .habit-grid {
+      display: grid;
+      grid-template-columns: repeat(14, 1fr);
+      gap: 5px;
+      padding-top: 2px;
+    }
+
+    .habit-tile {
+      aspect-ratio: 1;
+      min-width: 0;
+      border-radius: 5px;
+      background: #262827;
+      border: 1px solid rgba(255, 255, 255, 0.045);
+    }
+
+    .habit-tile.done {
+      background: var(--tile-color, #f8f8f2);
+      border-color: rgba(255, 255, 255, 0.18);
+    }
+
+    .habit-tile.partial {
+      background: #777b78;
+      border-color: rgba(255, 255, 255, 0.1);
+    }
+
+    .tag-row {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .tag {
+      min-height: 26px;
+      display: inline-flex;
+      align-items: center;
+      border-radius: 999px;
+      padding: 0 9px;
+      background: #262827;
+      color: #d0d2cf;
+      font-size: 0.75rem;
+      font-weight: 800;
+    }
+
+    .empty {
+      border: 1px dashed #3b3e3d;
+      border-radius: 16px;
+      padding: 18px;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.03);
+      line-height: 1.5;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 20px;
+      transform: translateX(-50%) translateY(16px);
+      background: var(--white);
+      color: var(--black);
+      border-radius: 999px;
+      padding: 10px 16px;
+      font-weight: 760;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 20;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 1100px) {
+      .app {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .sidebar {
+        min-height: auto;
+      }
+
+      .content-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .app {
+        padding: 8px;
+      }
+
+      .sidebar,
+      .main-panel {
+        border-radius: 16px;
+      }
+
+      .main-panel {
+        width: 100%;
+        max-width: 320px;
+        justify-self: center;
+        padding: 12px;
+      }
+
+      .sidebar {
+        width: 100%;
+        max-width: 320px;
+        justify-self: center;
+        padding: 12px;
+      }
+
+      .today-item,
+      .habit-card,
+      .stat {
+        padding: 9px;
+      }
+
+      .header {
+        display: grid;
+      }
+
+      .stats,
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .days {
+        grid-template-columns: repeat(4, 1fr);
+      }
+
+      .quick-row {
+        grid-template-columns: 34px minmax(0, 1fr) 34px;
+        gap: 6px;
+      }
+
+      .quick-row .icon-btn {
+        width: 34px;
+      }
+
+      .text-btn {
+        padding: 0 10px;
+      }
+
+      .panel-head,
+      .month-controls {
+        align-items: stretch;
+      }
+
+      .panel-head {
+        display: grid;
+      }
+
+      .month-controls {
+        justify-content: space-between;
+      }
+
+      .month-label {
+        min-width: 0;
+        flex: 1;
+      }
+
+      .weekday {
+        min-height: 32px;
+        font-size: 0.68rem;
+      }
+
+      .day-cell {
+        min-height: 40px;
+        padding: 3px;
+      }
+
+      .day-note {
+        display: none;
+      }
+
+      .score-pill {
+        min-width: 34px;
+        min-height: 22px;
+        font-size: 0.67rem;
+      }
+
+      .calendar {
+        padding: 8px;
+      }
+
+      .date-num {
+        font-size: 0.72rem;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .stats {
+        grid-template-columns: 1fr;
+      }
+
+      .day-cell {
+        min-height: 36px;
+      }
+
+      .mini-bar {
+        width: 7px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">HF</div>
+        <div>
+          <h1>Habit Flow</h1>
+          <p>Календарь прогресса</p>
+        </div>
+      </div>
+
+      <section class="side-section">
+        <div class="section-title">
+          <h2>Сегодня</h2>
+          <button class="text-btn" id="seedBtn" type="button">Пример</button>
+        </div>
+        <div class="today-list" id="todayList"></div>
+      </section>
+
+      <section class="side-section">
+        <div class="section-title">
+          <h2 id="formTitle">Новая привычка</h2>
+          <button class="icon-btn" id="resetFormBtn" type="button" title="Очистить форму">×</button>
+        </div>
+
+        <form class="habit-form" id="habitForm">
+          <input type="hidden" id="habitId">
+          <div class="field">
+            <label for="habitName">Название</label>
+            <input id="habitName" required maxlength="38" placeholder="Например: Английский">
+          </div>
+
+          <div class="form-grid">
+            <div class="field">
+              <label for="habitType">Тип цели</label>
+              <select id="habitType">
+                <option value="count">Количество</option>
+                <option value="time">Время</option>
+                <option value="check">Галочка</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="habitIcon">Иконка</label>
+              <select id="habitIcon">
+                <option value="EN">EN</option>
+                <option value="GYM">GYM</option>
+                <option value="MAIL">@</option>
+                <option value="BOOK">BOOK</option>
+                <option value="H2O">H2O</option>
+                <option value="RUN">RUN</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-grid" id="goalFields">
+            <div class="field">
+              <label for="habitTarget">Цель</label>
+              <input id="habitTarget" type="number" min="1" max="999" value="1">
+            </div>
+            <div class="field">
+              <label for="habitUnit">Единица</label>
+              <input id="habitUnit" maxlength="14" value="раз">
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="field">
+              <label for="habitTime">Время</label>
+              <input id="habitTime" type="time" value="09:00">
+            </div>
+            <div class="field">
+              <label for="habitStep">Шаг +</label>
+              <input id="habitStep" type="number" min="1" max="999" value="1">
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Повтор</label>
+            <div class="days" id="daysInput"></div>
+          </div>
+
+          <div class="field">
+            <label>Цвет</label>
+            <div class="color-row" id="colorInput"></div>
+          </div>
+
+          <p class="edit-hint" id="editHint">Выбери привычку в списке справа, измени параметры и сохрани. Крестик возвращает форму к новой привычке.</p>
+          <div class="form-actions">
+            <button class="primary-btn" id="submitHabitBtn" type="submit">Создать привычку</button>
+            <button class="text-btn" id="cancelEditBtn" type="button">Новая</button>
+          </div>
+        </form>
+      </section>
+    </aside>
+
+    <main class="main-panel">
+      <header class="header">
+        <div>
+          <p class="eyebrow">Habit Flow</p>
+          <h2>Today</h2>
+          <p>Быстрые отметки, спокойный темный календарь и понятный прогресс по каждой привычке.</p>
+        </div>
+        <button class="primary-btn" id="exportBtn" type="button">Экспорт JSON</button>
+      </header>
+
+      <section class="stats" id="stats"></section>
+
+      <div class="content-grid">
+        <section class="calendar-wrap">
+          <div class="panel-head">
+            <h3>Календарь прогресса</h3>
+            <div class="month-controls">
+              <button class="icon-btn" id="prevMonth" type="button" title="Предыдущий месяц">‹</button>
+              <div class="month-label" id="monthLabel"></div>
+              <button class="icon-btn" id="nextMonth" type="button" title="Следующий месяц">›</button>
+            </div>
+          </div>
+          <div class="calendar">
+            <div class="weekdays" id="weekdays"></div>
+            <div class="calendar-grid" id="calendarGrid"></div>
+          </div>
+        </section>
+
+        <section class="habits-wrap">
+          <div class="panel-head">
+            <h3>Все привычки</h3>
+            <button class="text-btn" id="clearProgressBtn" type="button">Сбросить отметки</button>
+          </div>
+          <div class="habit-list" id="habitList"></div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = "habit-flow-v1";
+    const dayNames = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"];
+    const colorChoices = ["#f8f8f2", "#deded6", "#bdbfb9", "#969a97", "#737775", "#555957", "#343736", "#171918"];
+    const legacyColorMap = {
+      "#2f8f5b": "#deded6",
+      "#2e6f95": "#f8f8f2",
+      "#7b6fd1": "#969a97",
+      "#d99c2b": "#bdbfb9",
+      "#d6604c": "#737775",
+      "#4f7f6f": "#555957"
+    };
+    const defaultHabits = [
+      {
+        id: createId(),
+        name: "Английский",
+        icon: "EN",
+        type: "time",
+        target: 45,
+        unit: "мин",
+        step: 15,
+        time: "19:00",
+        days: [1, 2, 3, 4, 5],
+        color: "#f8f8f2"
+      },
+      {
+        id: createId(),
+        name: "Тренировка",
+        icon: "GYM",
+        type: "check",
+        target: 1,
+        unit: "раз",
+        step: 1,
+        time: "08:00",
+        days: [1, 3, 5],
+        color: "#969a97"
+      },
+      {
+        id: createId(),
+        name: "Почта",
+        icon: "@",
+        type: "check",
+        target: 1,
+        unit: "раз",
+        step: 1,
+        time: "10:00",
+        days: [1, 2, 3, 4, 5],
+        color: "#bdbfb9"
+      },
+      {
+        id: createId(),
+        name: "Вода",
+        icon: "H2O",
+        type: "count",
+        target: 10,
+        unit: "стаканов",
+        step: 1,
+        time: "09:00",
+        days: [1, 2, 3, 4, 5, 6, 7],
+        color: "#deded6"
+      }
+    ];
+
+    let state = loadState();
+    let viewDate = new Date();
+    let selectedColor = colorChoices[0];
+
+    const els = {
+      todayList: document.querySelector("#todayList"),
+      habitList: document.querySelector("#habitList"),
+      stats: document.querySelector("#stats"),
+      calendarGrid: document.querySelector("#calendarGrid"),
+      weekdays: document.querySelector("#weekdays"),
+      monthLabel: document.querySelector("#monthLabel"),
+      prevMonth: document.querySelector("#prevMonth"),
+      nextMonth: document.querySelector("#nextMonth"),
+      habitForm: document.querySelector("#habitForm"),
+      habitId: document.querySelector("#habitId"),
+      habitName: document.querySelector("#habitName"),
+      habitType: document.querySelector("#habitType"),
+      habitIcon: document.querySelector("#habitIcon"),
+      habitTarget: document.querySelector("#habitTarget"),
+      habitUnit: document.querySelector("#habitUnit"),
+      habitTime: document.querySelector("#habitTime"),
+      habitStep: document.querySelector("#habitStep"),
+      daysInput: document.querySelector("#daysInput"),
+      colorInput: document.querySelector("#colorInput"),
+      goalFields: document.querySelector("#goalFields"),
+      formTitle: document.querySelector("#formTitle"),
+      editHint: document.querySelector("#editHint"),
+      submitHabitBtn: document.querySelector("#submitHabitBtn"),
+      cancelEditBtn: document.querySelector("#cancelEditBtn"),
+      resetFormBtn: document.querySelector("#resetFormBtn"),
+      seedBtn: document.querySelector("#seedBtn"),
+      exportBtn: document.querySelector("#exportBtn"),
+      clearProgressBtn: document.querySelector("#clearProgressBtn"),
+      toast: document.querySelector("#toast")
+    };
+
+    init();
+
+    function init() {
+      renderDayInputs();
+      renderColorInput();
+      renderWeekdays();
+      bindEvents();
+      if (!state.habits.length) {
+        state.habits = defaultHabits;
+        saveState();
+      }
+      state.habits = state.habits.map(normalizeHabitStyle);
+      saveState();
+      render();
+    }
+
+    function loadState() {
+      const fallback = { habits: [], entries: {} };
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || fallback;
+      } catch {
+        return fallback;
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function normalizeHabitStyle(habit) {
+      const color = String(habit.color || "").toLowerCase();
+      return {
+        ...habit,
+        color: legacyColorMap[color] || (colorChoices.includes(habit.color) ? habit.color : colorChoices[0])
+      };
+    }
+
+    function bindEvents() {
+      els.prevMonth.addEventListener("click", () => {
+        viewDate = new Date(viewDate.getFullYear(), viewDate.getMonth() - 1, 1);
+        renderCalendar();
+      });
+
+      els.nextMonth.addEventListener("click", () => {
+        viewDate = new Date(viewDate.getFullYear(), viewDate.getMonth() + 1, 1);
+        renderCalendar();
+      });
+
+      els.habitForm.addEventListener("submit", saveHabitFromForm);
+      els.resetFormBtn.addEventListener("click", resetForm);
+      els.cancelEditBtn.addEventListener("click", resetForm);
+      els.habitType.addEventListener("change", syncTypeFields);
+      els.seedBtn.addEventListener("click", seedDemo);
+      els.exportBtn.addEventListener("click", exportData);
+      els.clearProgressBtn.addEventListener("click", clearProgress);
+    }
+
+    function render() {
+      renderToday();
+      renderHabits();
+      renderStats();
+      renderCalendar();
+      syncTypeFields();
+    }
+
+    function renderDayInputs() {
+      els.daysInput.innerHTML = dayNames.map((day, index) => {
+        const value = index + 1;
+        return `
+          <label class="day-chip">
+            <input type="checkbox" value="${value}" ${value <= 5 ? "checked" : ""}>
+            <span>${day}</span>
+          </label>
+        `;
+      }).join("");
+    }
+
+    function renderColorInput() {
+      els.colorInput.innerHTML = colorChoices.map((color, index) => `
+        <button class="color-swatch ${index === 0 ? "active" : ""}" style="background:${color}" data-color="${color}" type="button" title="Выбрать цвет"></button>
+      `).join("");
+
+      els.colorInput.querySelectorAll(".color-swatch").forEach((button) => {
+        button.addEventListener("click", () => {
+          selectedColor = button.dataset.color;
+          els.colorInput.querySelectorAll(".color-swatch").forEach((item) => item.classList.remove("active"));
+          button.classList.add("active");
+        });
+      });
+    }
+
+    function renderWeekdays() {
+      els.weekdays.innerHTML = dayNames.map((day) => `<div class="weekday">${day}</div>`).join("");
+    }
+
+    function saveHabitFromForm(event) {
+      event.preventDefault();
+      const checkedDays = [...els.daysInput.querySelectorAll("input:checked")].map((input) => Number(input.value));
+      if (!checkedDays.length) {
+        showToast("Выбери хотя бы один день повтора");
+        return;
+      }
+
+      const type = els.habitType.value;
+      const habit = {
+        id: els.habitId.value || createId(),
+        name: els.habitName.value.trim(),
+        icon: els.habitIcon.value,
+        type,
+        target: type === "check" ? 1 : Math.max(1, Number(els.habitTarget.value || 1)),
+        unit: type === "check" ? "раз" : els.habitUnit.value.trim() || "раз",
+        step: Math.max(1, Number(els.habitStep.value || 1)),
+        time: els.habitTime.value || "",
+        days: checkedDays,
+        color: selectedColor
+      };
+
+      const index = state.habits.findIndex((item) => item.id === habit.id);
+      const wasEditing = index >= 0;
+      if (index >= 0) {
+        state.habits[index] = habit;
+      } else {
+        state.habits.push(habit);
+      }
+
+      saveState();
+      resetForm();
+      render();
+      showToast(wasEditing ? "Изменения сохранены" : "Привычка создана");
+    }
+
+    function syncTypeFields() {
+      const isCheck = els.habitType.value === "check";
+      els.goalFields.style.display = isCheck ? "none" : "grid";
+      if (els.habitType.value === "time" && (!els.habitUnit.value || els.habitUnit.value === "раз")) {
+        els.habitUnit.value = "мин";
+        els.habitStep.value = Math.max(Number(els.habitStep.value || 0), 5);
+      }
+      if (els.habitType.value === "count" && els.habitUnit.value === "мин") {
+        els.habitUnit.value = "раз";
+      }
+    }
+
+    function resetForm() {
+      els.habitForm.reset();
+      els.habitId.value = "";
+      els.formTitle.textContent = "Новая привычка";
+      els.habitForm.classList.remove("editing");
+      els.submitHabitBtn.textContent = "Создать привычку";
+      els.cancelEditBtn.textContent = "Новая";
+      els.editHint.textContent = "Выбери привычку в списке справа, измени параметры и сохрани. Крестик возвращает форму к новой привычке.";
+      selectedColor = colorChoices[0];
+      renderDayInputs();
+      renderColorInput();
+      syncTypeFields();
+      renderHabits();
+    }
+
+    function editHabit(id) {
+      const habit = state.habits.find((item) => item.id === id);
+      if (!habit) return;
+
+      els.formTitle.textContent = "Редактировать";
+      els.habitForm.classList.add("editing");
+      els.submitHabitBtn.textContent = "Сохранить";
+      els.cancelEditBtn.textContent = "Отмена";
+      els.editHint.textContent = `Сейчас редактируется: ${habit.name}.`;
+      els.habitId.value = habit.id;
+      els.habitName.value = habit.name;
+      els.habitType.value = habit.type;
+      els.habitIcon.value = habit.icon;
+      els.habitTarget.value = habit.target;
+      els.habitUnit.value = habit.unit;
+      els.habitTime.value = habit.time;
+      els.habitStep.value = habit.step;
+      selectedColor = habit.color;
+
+      els.daysInput.querySelectorAll("input").forEach((input) => {
+        input.checked = habit.days.includes(Number(input.value));
+      });
+      els.colorInput.querySelectorAll(".color-swatch").forEach((button) => {
+        button.classList.toggle("active", button.dataset.color === habit.color);
+      });
+      syncTypeFields();
+      renderHabits();
+      document.querySelector(".habit-form").scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
+    function deleteHabit(id) {
+      state.habits = state.habits.filter((habit) => habit.id !== id);
+      Object.keys(state.entries).forEach((dateKey) => {
+        delete state.entries[dateKey][id];
+        if (!Object.keys(state.entries[dateKey]).length) delete state.entries[dateKey];
+      });
+      saveState();
+      render();
+      showToast("Привычка удалена");
+    }
+
+    function renderToday() {
+      const todayKey = toDateKey(new Date());
+      const habits = habitsForDate(new Date());
+
+      if (!habits.length) {
+        els.todayList.innerHTML = `<div class="empty">На сегодня привычек нет. Добавь новую или измени повтор.</div>`;
+        return;
+      }
+
+      els.todayList.innerHTML = habits.map((habit) => {
+        const value = getEntry(todayKey, habit.id);
+        const percent = completionPercent(habit, value);
+        return `
+          <article class="today-item">
+            <div class="today-head">
+              <div class="habit-dot" style="background:${habit.color}"></div>
+              <div>
+                <div class="today-name">${escapeHtml(habit.name)}</div>
+                <div class="today-meta">${formatGoal(habit)}${habit.time ? " · " + habit.time : ""}</div>
+              </div>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" style="width:${percent}%;background:${habit.color}"></div>
+            </div>
+            <div class="quick-row">
+              <button class="icon-btn" type="button" data-action="decrement" data-id="${habit.id}" title="Уменьшить">−</button>
+              <button class="text-btn" type="button" data-action="complete" data-id="${habit.id}">${valueLabel(habit, value)}</button>
+              <button class="icon-btn" type="button" data-action="increment" data-id="${habit.id}" title="Добавить">+</button>
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      els.todayList.querySelectorAll("button").forEach((button) => {
+        button.addEventListener("click", () => updateTodayProgress(button.dataset.id, button.dataset.action));
+      });
+    }
+
+    function renderHabits() {
+      if (!state.habits.length) {
+        els.habitList.innerHTML = `<div class="empty">Список пуст. Создай первую привычку: например, английский 45 минут по будням.</div>`;
+        return;
+      }
+
+      els.habitList.innerHTML = state.habits.map((habit) => `
+        <article class="habit-card ${els.habitId.value === habit.id ? "editing" : ""}">
+          <div class="habit-card-head">
+            <div>
+              <h4><span class="habit-dot" style="display:inline-block;background:${habit.color};margin:0 8px 0 0"></span>${escapeHtml(habit.name)}</h4>
+              <p>${formatGoal(habit)}${habit.time ? " · " + habit.time : ""}</p>
+            </div>
+            <div class="habit-actions">
+              <button class="icon-btn" type="button" data-action="edit" data-id="${habit.id}" title="Редактировать">✎</button>
+              <button class="icon-btn danger-btn" type="button" data-action="delete" data-id="${habit.id}" title="Удалить">×</button>
+            </div>
+          </div>
+          <div class="tag-row">
+            ${habit.days.map((day) => `<span class="tag">${dayNames[day - 1]}</span>`).join("")}
+          </div>
+          ${renderHabitGrid(habit)}
+        </article>
+      `).join("");
+
+      els.habitList.querySelectorAll("button").forEach((button) => {
+        if (button.dataset.action === "edit") button.addEventListener("click", () => editHabit(button.dataset.id));
+        if (button.dataset.action === "delete") button.addEventListener("click", () => deleteHabit(button.dataset.id));
+      });
+    }
+
+    function renderStats() {
+      const today = new Date();
+      const todayScore = dayScore(today);
+      const monthScores = monthDates(viewDate).map((date) => dayScore(date)).filter((score) => score.planned > 0);
+      const monthAverage = monthScores.length
+        ? Math.round(monthScores.reduce((sum, score) => sum + score.percent, 0) / monthScores.length)
+        : 0;
+      const strongDays = monthScores.filter((score) => score.percent >= 80).length;
+      const plannedToday = habitsForDate(today).length;
+
+      const items = [
+        ["Сегодня", `${todayScore.percent}%`, `${todayScore.done}/${todayScore.planned || 0} выполнено`],
+        ["Среднее за месяц", `${monthAverage}%`, "по запланированным дням"],
+        ["Сильные дни", strongDays, "дней с прогрессом 80%+"],
+        ["Активные привычки", state.habits.length, `${plannedToday} запланировано сегодня`]
+      ];
+
+      els.stats.innerHTML = items.map(([label, value, hint]) => `
+        <div class="stat">
+          <strong>${value}</strong>
+          <span>${label}<br>${hint}</span>
+        </div>
+      `).join("");
+    }
+
+    function renderCalendar() {
+      const monthName = viewDate.toLocaleDateString("ru-RU", { month: "long", year: "numeric" });
+      els.monthLabel.textContent = monthName[0].toUpperCase() + monthName.slice(1);
+
+      const year = viewDate.getFullYear();
+      const month = viewDate.getMonth();
+      const first = new Date(year, month, 1);
+      const startOffset = normalizeWeekday(first);
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const cells = [];
+
+      for (let i = 0; i < startOffset; i++) cells.push(`<div class="day-cell blank"></div>`);
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const date = new Date(year, month, day);
+        const score = dayScore(date);
+        const dateKey = toDateKey(date);
+        const isToday = dateKey === toDateKey(new Date());
+        const heat = heatColor(score.percent, score.planned);
+        const note = score.planned ? `${score.percent}% · ${score.done}/${score.planned}` : "выходной";
+
+        cells.push(`
+          <div class="day-cell ${isToday ? "today" : ""}" style="--heat:${heat}" title="${note}">
+            <div class="day-top">
+              <span class="date-num">${day}</span>
+            </div>
+          </div>
+        `);
+      }
+
+      while (cells.length % 7 !== 0) cells.push(`<div class="day-cell blank"></div>`);
+      els.calendarGrid.innerHTML = cells.join("");
+    }
+
+    function renderHabitGrid(habit) {
+      const today = new Date();
+      const tiles = [];
+      for (let shift = 27; shift >= 0; shift--) {
+        const date = new Date(today.getFullYear(), today.getMonth(), today.getDate() - shift);
+        const dateKey = toDateKey(date);
+        const planned = habit.days.includes(normalizeWeekday(date) + 1);
+        const percent = planned ? completionPercent(habit, getEntry(dateKey, habit.id)) : 0;
+        const done = percent >= 100;
+        const softDone = percent > 0 && percent < 100;
+        tiles.push(`
+          <span
+            class="habit-tile ${done ? "done" : ""} ${softDone ? "partial" : ""}"
+            style="--tile-color:${habit.color};opacity:${planned ? 1 : 0.28}"
+            title="${dateKey} · ${planned ? percent + "%" : "не запланировано"}"
+          ></span>
+        `);
+      }
+      return `<div class="habit-grid">${tiles.join("")}</div>`;
+    }
+
+    function updateTodayProgress(id, action) {
+      const todayKey = toDateKey(new Date());
+      const habit = state.habits.find((item) => item.id === id);
+      if (!habit) return;
+
+      const current = getEntry(todayKey, id);
+      let next = current;
+      if (action === "increment") next = current + habit.step;
+      if (action === "decrement") next = Math.max(0, current - habit.step);
+      if (action === "complete") next = current >= habit.target ? 0 : habit.target;
+
+      setEntry(todayKey, id, next);
+      saveState();
+      render();
+    }
+
+    function setEntry(dateKey, id, value) {
+      if (!state.entries[dateKey]) state.entries[dateKey] = {};
+      if (value <= 0) {
+        delete state.entries[dateKey][id];
+      } else {
+        state.entries[dateKey][id] = value;
+      }
+      if (!Object.keys(state.entries[dateKey]).length) delete state.entries[dateKey];
+    }
+
+    function getEntry(dateKey, id) {
+      return Number(state.entries[dateKey]?.[id] || 0);
+    }
+
+    function habitsForDate(date) {
+      const weekday = normalizeWeekday(date) + 1;
+      return state.habits.filter((habit) => habit.days.includes(weekday));
+    }
+
+    function dayScore(date) {
+      const dateKey = toDateKey(date);
+      const habits = habitsForDate(date);
+      if (!habits.length) return { percent: 0, planned: 0, done: 0 };
+
+      const percents = habits.map((habit) => completionPercent(habit, getEntry(dateKey, habit.id)));
+      const done = percents.filter((percent) => percent >= 100).length;
+      const percent = Math.round(percents.reduce((sum, item) => sum + item, 0) / habits.length);
+      return { percent, planned: habits.length, done };
+    }
+
+    function completionPercent(habit, value) {
+      return Math.min(100, Math.round((value / habit.target) * 100));
+    }
+
+    function heatColor(percent, planned) {
+      if (!planned) return "#111211";
+      if (percent >= 90) return "#f8f8f2";
+      if (percent >= 60) return "#9ea19e";
+      if (percent > 0) return "#565a57";
+      return "#222423";
+    }
+
+    function formatGoal(habit) {
+      if (habit.type === "check") return "выполнить";
+      return `${habit.target} ${escapeHtml(habit.unit)}`;
+    }
+
+    function valueLabel(habit, value) {
+      if (habit.type === "check") return value >= 1 ? "Готово" : "Отметить";
+      return `${value}/${habit.target} ${escapeHtml(habit.unit)}`;
+    }
+
+    function normalizeWeekday(date) {
+      return (date.getDay() + 6) % 7;
+    }
+
+    function toDateKey(date) {
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, "0");
+      const day = String(date.getDate()).padStart(2, "0");
+      return `${year}-${month}-${day}`;
+    }
+
+    function monthDates(date) {
+      const year = date.getFullYear();
+      const month = date.getMonth();
+      const days = new Date(year, month + 1, 0).getDate();
+      return Array.from({ length: days }, (_, index) => new Date(year, month, index + 1));
+    }
+
+    function seedDemo() {
+      state.habits = defaultHabits.map((habit) => ({ ...habit, id: createId() }));
+      state.entries = {};
+      const today = new Date();
+      for (let shift = 0; shift < 18; shift++) {
+        const date = new Date(today.getFullYear(), today.getMonth(), today.getDate() - shift);
+        const dateKey = toDateKey(date);
+        habitsForDate(date).forEach((habit, index) => {
+          const ratio = ((shift + index) % 5) / 4;
+          const value = Math.round(habit.target * ratio);
+          if (value > 0) setEntry(dateKey, habit.id, value);
+        });
+      }
+      saveState();
+      resetForm();
+      render();
+      showToast("Добавлены примеры и прогресс");
+    }
+
+    function exportData() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `habit-flow-${toDateKey(new Date())}.json`;
+      link.click();
+      URL.revokeObjectURL(url);
+      showToast("JSON экспортирован");
+    }
+
+    function clearProgress() {
+      const ok = confirm("Удалить все отметки прогресса? Привычки останутся.");
+      if (!ok) return;
+      state.entries = {};
+      saveState();
+      render();
+      showToast("Отметки сброшены");
+    }
+
+    function showToast(message) {
+      els.toast.textContent = message;
+      els.toast.classList.add("show");
+      window.clearTimeout(showToast.timer);
+      showToast.timer = window.setTimeout(() => els.toast.classList.remove("show"), 1800);
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function createId() {
+      if (window.crypto && typeof window.crypto.randomUUID === "function") {
+        return window.crypto.randomUUID();
+      }
+      return `habit-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+    }
+  </script>
+</body>
+</html>
